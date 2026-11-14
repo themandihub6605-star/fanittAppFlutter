@@ -145,7 +145,7 @@ class _StoreBody extends StatelessWidget {
                 // Physical products (clothes, merch…) — hidden when there are none,
                 // or while the admin has the products shop switched off.
                 StoreOnly(child: StoreShopSection(storeId: store.id, storeName: store.name)),
-                if (page.calls.enabled && !page.isOwner) ...[
+                if (page.calls.enabled && !page.isOwner && PurchasePolicy.showPaidCalls) ...[
                   const SizedBox(height: AppSpacing.lg),
                   _CallCard(page: page),
                 ],

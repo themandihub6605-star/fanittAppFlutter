@@ -19,6 +19,7 @@ import '../../../core/widgets/async_view.dart';
 import '../../auth/presentation/bloc/auth_bloc.dart';
 import '../../store/data/store_models.dart';
 import '../../store/data/store_repository.dart';
+import '../../../core/services/purchase_policy.dart';
 import '../../store/presentation/call/request_call_sheet.dart';
 import '../../store/presentation/call/talk_experts_screen.dart';
 import '../../store/presentation/live/live_discover_screen.dart';
@@ -141,6 +142,8 @@ class CallCreatorsRail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Hidden on iPhone (App Review 1.1.4) — on the fan, creator and brand homes.
+    if (!PurchasePolicy.showPaidCalls) return const SizedBox.shrink();
     return HomeRail<({StoreInfo store, CallInfo calls, ExpertCreator creator})>(
       title: 'Talk 1:1 with experts',
       subtitle: 'Audio & video calls · pay per minute or free',

@@ -11,5 +11,13 @@
 	<array>
 		<string>Default</string>
 	</array>
+	<!-- Universal Links: fanitt.com/open/… links open the app. Which paths open
+	     the app is decided by fanitt.com/.well-known/apple-app-site-association
+	     (only posts, campaigns and brands — buy pages stay on the website). -->
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:fanitt.com</string>
+		<string>applinks:www.fanitt.com</string>
+	</array>
 </dict>
 </plist>

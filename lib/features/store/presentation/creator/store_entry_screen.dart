@@ -5,6 +5,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/services/purchase_policy.dart';
 import '../../../../core/services/image_crop.dart';
 import '../../../../core/bloc/action_cubit.dart';
 import '../../../../core/bloc/load_cubit.dart';
@@ -114,7 +115,12 @@ class _StoreHome extends StatelessWidget {
     final summary = context.watch<LoadCubit<StoreSummary>>().state.data;
     final shop = context.watch<LoadCubit<SellerShopSummary>>().state.data;
     // Tools the admin switched off are hidden (all show until settings load).
-    bool enabled(String key) => config == null || config.toolCards.any((c) => c.key == key);
+    // On iPhone, paid calls and FanBox tips are hidden too (App Review 1.1.4).
+    bool enabled(String key) {
+      if (key == 'chat_calls' && !PurchasePolicy.showPaidCalls) return false;
+      if (key == 'fanbox' && !PurchasePolicy.showTips) return false;
+      return config == null || config.toolCards.any((c) => c.key == key);
+    }
     final tools = [for (final t in _tools) if (enabled(t.key)) t];
 
     return Scaffold(

@@ -6,12 +6,24 @@ import 'package:flutter/foundation.dart';
 /// iPhone app without Apple's own In-App Purchase. So on iPhone the app hides
 /// those buy buttons — people buy on fanitt.com and it unlocks in the app.
 ///
-/// Android and everything physical / 1:1 (shop products, paid calls,
-/// campaigns) work the same everywhere.
+/// Android and everything physical (shop products, campaigns) work the
+/// same everywhere.
+///
+/// Paid 1:1 audio / video calls ("Talk 1:1 with experts") and FanBox tips are
+/// also hidden on iPhone: App Review rejected the app under guideline 1.1.4
+/// (looked like paid companionship). See [showPaidCalls] / [showTips].
 ///
 /// Important: on iPhone never show a price-to-pay, a "buy on the website"
 /// message or a link to the website for these — Apple rejects that too.
 abstract final class PurchasePolicy {
   /// false on iPhone / iPad.
   static bool get canBuyDigital => kIsWeb || defaultTargetPlatform != TargetPlatform.iOS;
+
+  /// "Talk 1:1 with experts", per-minute call rates, the Call button and the
+  /// creator's "Paid calls" tool. false on iPhone / iPad.
+  static bool get showPaidCalls => kIsWeb || defaultTargetPlatform != TargetPlatform.iOS;
+
+  /// FanBox tips (sending and the creator's "tips received" screen).
+  /// false on iPhone / iPad.
+  static bool get showTips => kIsWeb || defaultTargetPlatform != TargetPlatform.iOS;
 }
