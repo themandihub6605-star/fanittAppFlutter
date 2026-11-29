@@ -55,9 +55,10 @@
 		<key>NSPhotoLibraryAddUsageDescription</key>
 		<string>Fanitt saves photos and files you download (like invoices and purchases) to your photo library.</string>
 		<!-- Keeps live-session audio going when the phone locks; delivers push notifications. -->
+		<!-- Only push notifications in the background. No "audio" mode: the app doesn't play
+		     audio in the background (App Review 2.5.4 rejected build 28 for declaring it). -->
 		<key>UIBackgroundModes</key>
 		<array>
-			<string>audio</string>
 			<string>remote-notification</string>
 		</array>
 		<!-- Only standard HTTPS encryption is used — no export paperwork needed. -->
