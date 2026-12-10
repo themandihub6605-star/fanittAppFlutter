@@ -42,7 +42,10 @@ workflows:
       - name: Use signing profiles
         script: xcode-project use-profiles
       - name: Get Flutter packages
-        script: flutter pub get
+        script: |
+          # Keep CocoaPods (as on the Mac builds); Flutter's Swift Package Manager mode fails on Codemagic
+          flutter config --no-enable-swift-package-manager
+          flutter pub get
       - name: Install CocoaPods
         script: |
           cd ios
