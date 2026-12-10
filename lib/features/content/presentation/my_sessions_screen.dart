@@ -39,6 +39,7 @@ import '../../store/presentation/meet/attendance_sheet.dart';
 import '../../store/presentation/meet/meet_detail_screen.dart';
 import 'gifts_screen.dart';
 import 'session_bookings_screen.dart';
+import '../../../core/services/purchase_policy.dart';
 
 /// Creator → My store → Live sessions. Upcoming (with who booked, seats and
 /// earnings) and History. Tap the booking strip to see everyone who booked.
@@ -539,7 +540,8 @@ class _SessionCard extends StatelessWidget {
                                 const PopupMenuItem(value: _More.copyLink, child: _MenuRow(icon: AppIcons.link, label: 'Copy link')),
                                 const PopupMenuItem(value: _More.edit, child: _MenuRow(icon: AppIcons.pencil, label: 'Edit')),
                                 const PopupMenuItem(value: _More.reschedule, child: _MenuRow(icon: AppIcons.calendar, label: 'Reschedule')),
-                                const PopupMenuItem(value: _More.tips, child: _MenuRow(icon: AppIcons.gift, label: 'Tips')),
+                                // Tips aren't available on iPhone (Apple rules — see PurchasePolicy).
+                                if (PurchasePolicy.showTips) const PopupMenuItem(value: _More.tips, child: _MenuRow(icon: AppIcons.gift, label: 'Tips')),
                                 const PopupMenuItem(value: _More.cancel, child: _MenuRow(icon: AppIcons.xCircle, label: 'Cancel session', danger: true)),
                               ],
                             ),

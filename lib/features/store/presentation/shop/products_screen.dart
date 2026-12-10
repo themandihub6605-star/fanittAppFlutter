@@ -20,6 +20,7 @@ import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/async_view.dart';
 import '../../data/store_repository.dart';
 import '../widgets/store_widgets.dart';
+import '../../../../core/services/purchase_policy.dart';
 
 const _sorts = {'new': 'Newest', 'popular': 'Best selling', 'price_low': 'Price: low to high', 'price_high': 'Price: high to low'};
 
@@ -324,7 +325,7 @@ class _MarketProductCardState extends State<MarketProductCard> {
                       const Spacer(),
                     const SizedBox(width: 4),
                     Text(
-                      p.owned ? 'Owned' : (p.isFree ? 'Free' : Fmt.money(p.price)),
+                      p.owned ? 'Owned' : (p.isFree ? 'Free' : (PurchasePolicy.canBuyDigital ? Fmt.money(p.price) : 'Paid')),
                       style: TextStyle(
                         color: p.owned || p.isFree ? AppColors.success : AppColors.primary,
                         fontWeight: FontWeight.w800,

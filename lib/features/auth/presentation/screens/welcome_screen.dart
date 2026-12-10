@@ -15,6 +15,7 @@ import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../legal/presentation/privacy_policy_screen.dart';
+import '../../../../core/services/purchase_policy.dart';
 
 const _liveRed = Color(0xFFFF3B5C);
 
@@ -39,10 +40,11 @@ class _Scene {
   final String subtitle;
 }
 
-const _scenes = [
+// Not const: the store line depends on the platform (no paid calls on iPhone).
+final _scenes = [
   _Scene('Brands × Creators', 'Team up on campaigns — payment stays safe in escrow'),
   _Scene('Go live with fans', 'Fans join live streams, chat and send love'),
-  _Scene('Sell to your fans', 'Merch, digital products and paid calls'),
+  _Scene('Sell to your fans', PurchasePolicy.showPaidCalls ? 'Merch, digital products and paid calls' : 'Merch and digital products'),
   _Scene('Build a community', 'Posts, group chat and members-only lives'),
 ];
 
@@ -764,7 +766,7 @@ class _StoreScene extends StatelessWidget {
     final items = [
       (AppIcons.package, 'Merch', _merchPic),
       (AppIcons.download, 'Digital', _digitalPic),
-      (AppIcons.phone, 'Paid call', _callPic),
+      if (PurchasePolicy.showPaidCalls) (AppIcons.phone, 'Paid call', _callPic),
     ];
     final picked = t < 0.45 ? -1 : 0;
     return LayoutBuilder(

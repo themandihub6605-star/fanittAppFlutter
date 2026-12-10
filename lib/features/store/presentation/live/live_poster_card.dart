@@ -11,6 +11,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../data/store_models.dart';
+import '../../../../core/services/purchase_policy.dart';
 
 /// Live stream "poster" for the home screen and community pages.
 /// Full cover photo, a LIVE / date badge, a clear chip saying WHO can join
@@ -32,10 +33,12 @@ class LivePosterCard extends StatelessWidget {
     if (locked) return (label: 'Join to watch', icon: AppIcons.lock);
     if (live.isHost) return (label: live.isLive ? 'Open live' : 'Your live', icon: AppIcons.broadcast);
     if (live.isLive) {
-      return live.canWatchFree ? (label: 'Watch now', icon: AppIcons.play) : (label: 'Ticket · ${Fmt.money(live.price)}', icon: AppIcons.receipt);
+      if (live.canWatchFree) return (label: 'Watch now', icon: AppIcons.play);
+      // iPhone: no ticket price or buy wording (Apple rules — see PurchasePolicy).
+      return PurchasePolicy.canBuyDigital ? (label: 'Ticket · ${Fmt.money(live.price)}', icon: AppIcons.receipt) : (label: 'View', icon: AppIcons.arrowRightSimple);
     }
     if (live.hasTicket) return (label: 'Ticket ✓', icon: AppIcons.check);
-    return live.isFree ? (label: 'View', icon: AppIcons.arrowRightSimple) : (label: 'Get ticket · ${Fmt.money(live.price)}', icon: AppIcons.receipt);
+    return live.isFree || !PurchasePolicy.canBuyDigital ? (label: 'View', icon: AppIcons.arrowRightSimple) : (label: 'Get ticket · ${Fmt.money(live.price)}', icon: AppIcons.receipt);
   }
 
   void _open(BuildContext context) {
@@ -331,7 +334,7 @@ class _PriceTag extends StatelessWidget {
         boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 8, offset: const Offset(0, 3))],
       ),
       child: Text(
-        free ? 'FREE' : Fmt.money(price),
+        free ? 'FREE' : (PurchasePolicy.canBuyDigital ? Fmt.money(price) : 'TICKET'),
         style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w900, letterSpacing: 0.3),
       ),
     );

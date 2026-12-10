@@ -195,7 +195,7 @@ class _StoreHome extends StatelessWidget {
                     clipBehavior: Clip.antiAlias,
                     child: Column(
                       children: [
-                        _ManageTile(icon: AppIcons.chartLine, title: 'Analytics', subtitle: 'Views, sales, lives, calls and more', onTap: () => context.push(AppRoutes.storeAnalytics)),
+                        _ManageTile(icon: AppIcons.chartLine, title: 'Analytics', subtitle: PurchasePolicy.showPaidCalls ? 'Views, sales, lives, calls and more' : 'Views, sales, lives and more', onTap: () => context.push(AppRoutes.storeAnalytics)),
                         if (enabled('digital_products'))
                           _ManageTile(icon: AppIcons.receipt, title: 'Digital sales', subtitle: 'Everyone who bought a digital product', onTap: () => context.push(AppRoutes.storeSales)),
                         if (enabled('fanbox'))

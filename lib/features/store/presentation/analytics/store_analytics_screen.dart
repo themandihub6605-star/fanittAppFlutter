@@ -14,6 +14,7 @@ import '../../../../core/widgets/async_view.dart';
 import '../../../../core/widgets/form_controls.dart';
 import '../../data/store_repository.dart';
 import '../widgets/store_widgets.dart';
+import '../../../../core/services/purchase_policy.dart';
 
 const _sourceLabels = {'digital_product': 'Digital products', 'session': 'Live sessions', 'live_stream': 'Live tickets', 'call': 'Calls', 'fanbox': 'FanBox'};
 const _sourceColors = {'digital_product': Color(0xFFF4511E), 'session': Color(0xFF7C4DFF), 'live_stream': Color(0xFFDC2F2F), 'call': Color(0xFF2F6FEB), 'fanbox': Color(0xFFEC2A78)};
@@ -169,8 +170,9 @@ class _Body extends StatelessWidget {
         _StatGrid(
           children: [
             StoreStat(label: '${a.liveCount} lives · peak ${a.livePeak}', value: '${a.liveJoins} joins', icon: AppIcons.broadcast, color: AppColors.error),
-            StoreStat(label: '${a.callsCompleted} calls · ${Fmt.money(a.callEarnings)}', value: '${a.callMinutes} min', icon: AppIcons.phone, color: AppColors.info),
-            StoreStat(label: '${a.fanboxSupporters} supporters', value: Fmt.money(a.fanboxGross), icon: AppIcons.gift, color: const Color(0xFFEC2A78)),
+            // Calls and FanBox aren't on iPhone (Apple rules — see PurchasePolicy).
+            if (PurchasePolicy.showPaidCalls) StoreStat(label: '${a.callsCompleted} calls · ${Fmt.money(a.callEarnings)}', value: '${a.callMinutes} min', icon: AppIcons.phone, color: AppColors.info),
+            if (PurchasePolicy.showTips) StoreStat(label: '${a.fanboxSupporters} supporters', value: Fmt.money(a.fanboxGross), icon: AppIcons.gift, color: const Color(0xFFEC2A78)),
             StoreStat(label: 'Affiliate · ${Fmt.money(a.affiliateConfirmed)} confirmed', value: '${a.affiliateClicks} clicks', icon: AppIcons.link, color: AppColors.warning),
           ],
         ),

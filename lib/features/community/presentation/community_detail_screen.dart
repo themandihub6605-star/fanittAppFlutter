@@ -656,7 +656,7 @@ class _DetailViewState extends State<_DetailView> {
                     Text(c.description.isEmpty ? 'No description yet.' : c.description, style: TextStyle(fontSize: 14, height: 1.5, color: palette.textPrimary)),
                     const SizedBox(height: 10),
                     if (c.isPaid)
-                      _InfoRow(icon: AppIcons.crown, text: 'Paid — ${c.plans.map((p) => '${p.key.label} ${Fmt.money(p.price)}').join(' · ')}')
+                      _InfoRow(icon: AppIcons.crown, text: PurchasePolicy.canBuyDigital ? 'Paid — ${c.plans.map((p) => '${p.key.label} ${Fmt.money(p.price)}').join(' · ')}' : 'Members-only community')
                     else
                       _InfoRow(icon: c.isPrivate ? AppIcons.lock : AppIcons.globe, text: c.isPrivate ? 'Private — moderators approve members' : 'Public — anyone can join'),
                     _InfoRow(icon: AppIcons.paperPlane, text: c.onlyModeratorsPost ? 'Only owner & moderators post' : 'All members can post'),
@@ -839,7 +839,9 @@ class _DetailViewState extends State<_DetailView> {
             ),
             const SizedBox(height: 6),
             Text(
-              rest > 0 ? 'more ${rest == 1 ? 'post' : 'posts'} unlock with a plan' : 'members-only ${paidTotal == 1 ? 'post' : 'posts'} unlock with a plan',
+              !PurchasePolicy.canBuyDigital
+                  ? 'more ${(rest > 0 ? rest : paidTotal) == 1 ? 'post is' : 'posts are'} for members only'
+                  : rest > 0 ? 'more ${rest == 1 ? 'post' : 'posts'} unlock with a plan' : 'members-only ${paidTotal == 1 ? 'post' : 'posts'} unlock with a plan',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: palette.textPrimary),
             ),
@@ -868,11 +870,12 @@ class _DetailViewState extends State<_DetailView> {
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            if (c.plans.isNotEmpty) ...[
+            // iPhone: no plans, prices or buy buttons (Apple rules — see PurchasePolicy).
+            if (c.plans.isNotEmpty && PurchasePolicy.canBuyDigital) ...[
               _planChips(context),
               const SizedBox(height: AppSpacing.md),
             ],
-            if (!c.isBanned)
+            if (!c.isBanned && PurchasePolicy.canBuyDigital)
               AppButton(
                 label: cheapest == null ? 'Unlock everything' : 'Unlock from ${Fmt.money(cheapest.price)}',
                 icon: AppIcons.lock,
@@ -942,15 +945,17 @@ class _DetailViewState extends State<_DetailView> {
             ),
             const SizedBox(height: 4),
             Text(
-              c.isExpired ? 'Renew to get back into the posts, chat and lives.' : 'Get a plan to read posts, join the chat and watch community lives.',
+              !PurchasePolicy.canBuyDigital
+                  ? 'Posts, chat and lives here are for members of ${c.name}.'
+                  : c.isExpired ? 'Renew to get back into the posts, chat and lives.' : 'Get a plan to read posts, join the chat and watch community lives.',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 13.5, color: palette.textSecondary),
             ),
-            if (c.plans.isNotEmpty) ...[
+            if (c.plans.isNotEmpty && PurchasePolicy.canBuyDigital) ...[
               const SizedBox(height: AppSpacing.md),
               _planChips(context),
             ],
-            if (!c.isBanned) ...[
+            if (!c.isBanned && PurchasePolicy.canBuyDigital) ...[
               const SizedBox(height: AppSpacing.lg),
               AppButton(label: c.isExpired ? 'Renew membership' : 'See plans', icon: AppIcons.crown, onPressed: _buyPlan),
             ],

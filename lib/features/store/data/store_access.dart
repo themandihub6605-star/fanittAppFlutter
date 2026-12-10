@@ -12,6 +12,7 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_sheet.dart';
 import 'store_models.dart';
 import 'store_repository.dart';
+import '../../../core/services/purchase_policy.dart';
 
 /// Where the creator's Fanitt Store stands. Go live, paid calls, digital
 /// products, FanBox, affiliate, sales and analytics live inside the store,
@@ -121,7 +122,9 @@ Future<void> showStoreRequiredSheet(BuildContext context, StoreGate status) {
   final (title, message, button) = switch (status) {
     StoreGate.pending => (
     'Your store is under review',
-    'Go live, paid calls, digital products, FanBox and affiliate links unlock as soon as your Fanitt Store is approved. We\'ll notify you.',
+    PurchasePolicy.showPaidCalls
+        ? 'Go live, paid calls, digital products, FanBox and affiliate links unlock as soon as your Fanitt Store is approved. We\'ll notify you.'
+        : 'Going live, products and affiliate links unlock as soon as your Fanitt Store is approved. We\'ll notify you.',
     'View store status',
     ),
     StoreGate.rejected => (

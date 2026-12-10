@@ -9,6 +9,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../data/store_repository.dart';
 import '../widgets/store_widgets.dart';
+import '../../../../core/services/purchase_policy.dart';
 
 /// Virtual Meets on a store page. Tap opens the meet, where people book and join in-app.
 class MeetsSection extends StatelessWidget {
@@ -50,7 +51,7 @@ class MeetsSection extends StatelessWidget {
                               [
                                 if (m.scheduledAt != null) Fmt.weekdayDateTime(m.scheduledAt!.toLocal()),
                                 if (m.durationMinutes > 0) '${m.durationMinutes} min',
-                                m.isFree ? 'Free' : Fmt.money(m.price),
+                                m.isFree ? 'Free' : (PurchasePolicy.canBuyDigital ? Fmt.money(m.price) : 'Paid'),
                                 if (m.spotsLeft != null) '${m.spotsLeft} spots left',
                               ].join(' · '),
                               style: context.text.bodySmall,

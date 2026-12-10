@@ -4,8 +4,9 @@ abstract final class AppConfig {
   /// Live backend on the VPS (nginx → pm2 fanitt-api).
   static const String apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-   defaultValue: 'http://10.141.185.235:5000/api', // local testing
-    //defaultValue: 'https://api.fanitt.com/api',  // live — switch back before building for Play Store
+    defaultValue: 'https://api.fanitt.com/api', // LIVE — keep this for every store build
+    // Local testing: don't edit this file, run instead:
+    // flutter run --dart-define=API_BASE_URL=http://<your-laptop-ip>:5000/api
   );
 
   /// Razorpay public key id (rzp_live_… / rzp_test_…). Safe to ship in the app.

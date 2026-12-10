@@ -21,6 +21,7 @@ import '../../../../core/widgets/async_view.dart';
 import '../../../../core/widgets/user_avatar.dart';
 import '../../data/store_repository.dart';
 import '../widgets/store_widgets.dart';
+import '../../../../core/services/purchase_policy.dart';
 
 const _liveRed = Color(0xFFFF3B5C);
 const _months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
@@ -546,7 +547,7 @@ class _Spotlight extends StatelessWidget {
                           TextSpan(
                             children: [
                               TextSpan(
-                                text: m.booked ? 'Booked ✓' : (m.isFree ? 'Free' : Fmt.money(m.price)),
+                                text: m.booked ? 'Booked ✓' : (m.isFree ? 'Free' : (PurchasePolicy.canBuyDigital ? Fmt.money(m.price) : 'Paid')),
                                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: m.booked ? AppColors.success : palette.textPrimary),
                               ),
                               if (!m.booked && m.spotsLeft != null)
@@ -756,7 +757,7 @@ class _Ticket extends StatelessWidget {
         ? ('Full', palette.textTertiary)
         : fewLeft
         ? ('${m.spotsLeft} seats left', AppColors.warning)
-        : (m.isFree ? 'Free' : Fmt.money(m.price), palette.textPrimary);
+        : (m.isFree ? 'Free' : (PurchasePolicy.canBuyDigital ? Fmt.money(m.price) : 'Paid'), palette.textPrimary);
 
     return _Pressable(
       onTap: () => _openMeet(context, m, onReturn),

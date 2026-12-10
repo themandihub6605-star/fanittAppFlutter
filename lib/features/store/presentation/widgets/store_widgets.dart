@@ -13,6 +13,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/status_chip.dart';
 import '../../data/store_models.dart';
+import '../../../../core/services/purchase_policy.dart';
 
 // Shared Fanitt Store widgets.
 
@@ -125,7 +126,8 @@ class PriceTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = owned ? 'Owned' : (price == 0 ? 'Free' : Fmt.money(price));
+    // iPhone: no price for paid digital items (Apple rules — see PurchasePolicy).
+    final text = owned ? 'Owned' : (price == 0 ? 'Free' : (PurchasePolicy.canBuyDigital ? Fmt.money(price) : 'Paid'));
     final color = owned ? AppColors.success : AppColors.primary;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
