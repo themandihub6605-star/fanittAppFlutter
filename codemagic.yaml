@@ -14,7 +14,7 @@ workflows:
     integrations:
       app_store_connect: Fanitt ASC
     environment:
-      flutter: stable
+      flutter: 3.38.5   # same as the laptop (flutter --version); newer Flutter breaks the build
       xcode: latest
       cocoapods: default
       groups:
