@@ -52,7 +52,12 @@ workflows:
           pod install --repo-update
       - name: Build IPA
         script: |
-          LATEST=$(app-store-connect get-latest-app-store-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 29)
+          # Next number = highest of TestFlight and App Store builds + 1
+          TF=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
+          AS=$(app-store-connect get-latest-app-store-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
+          LATEST=$(( TF > AS ? TF : AS ))
+          if [ "$LATEST" -lt 30 ]; then LATEST=30; fi
+          echo "Latest uploaded build: $LATEST, building $((LATEST + 1))"
           flutter build ipa --release \
             --build-number=$((LATEST + 1)) \
             --export-options-plist=/Users/builder/export_options.plist
