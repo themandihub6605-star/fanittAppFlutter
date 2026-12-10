@@ -1,9 +1,10 @@
 # File: codemagic.yaml   (project root, next to pubspec.yaml)
 #
 # Builds the iPhone app on Codemagic's Macs and sends it to TestFlight.
-# Before the first build (Codemagic → Settings → Integrations):
-#   Add an App Store Connect API key and name the integration "Fanitt ASC".
-# Then start the "iOS release" workflow by hand from the Codemagic dashboard.
+# Needs (Codemagic, Personal Account):
+#   - Settings → Integrations → Developer Portal: API key named "Fanitt ASC"
+#   - App → Environment variables: CERTIFICATE_PRIVATE_KEY (secret) in group "ios_signing_key"
+# Codemagic creates/fetches the distribution certificate and App Store profile itself.
 
 workflows:
   ios-release:
@@ -16,10 +17,10 @@ workflows:
       flutter: stable
       xcode: latest
       cocoapods: default
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: fanitt.comapp.fanittapp
+      groups:
+        - ios_signing_key
       vars:
+        BUNDLE_ID: "fanitt.comapp.fanittapp"
         # App Store Connect → Fanitt → App Information → Apple ID
         APP_STORE_APPLE_ID: "6830515568"
     scripts:
@@ -29,14 +30,23 @@ workflows:
             echo "ERROR: app_config.dart has a local IP. Use https://api.fanitt.com/api"
             exit 1
           fi
+      - name: Set up keychain
+        script: keychain initialize
+      - name: Fetch or create signing files
+        script: |
+          app-store-connect fetch-signing-files "$BUNDLE_ID" \
+            --type IOS_APP_STORE \
+            --create
+      - name: Add certificates to keychain
+        script: keychain add-certificates
+      - name: Use signing profiles
+        script: xcode-project use-profiles
       - name: Get Flutter packages
         script: flutter pub get
       - name: Install CocoaPods
         script: |
           cd ios
           pod install --repo-update
-      - name: Use signing profiles
-        script: xcode-project use-profiles
       - name: Build IPA
         script: |
           LATEST=$(app-store-connect get-latest-app-store-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 29)
