@@ -15,7 +15,7 @@ workflows:
       app_store_connect: Fanitt ASC
     environment:
       flutter: 3.38.5   # same as the laptop (flutter --version); newer Flutter breaks the build
-      xcode: latest
+      xcode: 26.2       # iOS 26 SDK, same as the Mac builds; Xcode 27 makes the app crash on launch
       cocoapods: default
       groups:
         - ios_signing_key
