@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/enums/user_role.dart';
 import '../../../core/services/app_rating.dart';
 import '../../../core/services/feature_flags.dart';
+import '../../../core/services/purchase_policy.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/widgets/app_tour.dart';
 import '../../auth/presentation/bloc/auth_bloc.dart';
@@ -98,29 +99,31 @@ class _RoleShellState extends State<RoleShell> with SingleTickerProviderStateMix
 
     void home(GlobalKey key, String title, String body) => steps.add(TourStep(target: key, title: title, body: body));
 
+    // iPhone (first release): no store, lives, sessions or communities.
+    final store = PurchasePolicy.showStoreFeatures;
     switch (_role) {
       case UserRole.creator:
-        home(TourTargets.quickActions, 'Everything in one tap', 'Your store, Live, Live sessions, Communities and Plans. Tap More for the rest.');
-        home(TourTargets.search, 'Find anything', 'Search creators, brands, stores and more.');
+        home(TourTargets.quickActions, 'Everything in one tap', store ? 'Your store, Live, Live sessions, Communities and Plans. Tap More for the rest.' : 'Campaigns, brands, messages, wallet and plans. Tap More for the rest.');
+        home(TourTargets.search, 'Find anything', store ? 'Search creators, brands, stores and more.' : 'Search creators and brands.');
         tab('Feed', 'Share your work', 'Post photos, reels and stories — and see what other creators share.');
         tab('Campaigns', 'Want paid brand deals?', 'Open campaigns, send proposals and track every deal here.');
         tab('Messages', 'Talk to brands', 'All your chats with brands and fans in one place.');
         tab('Profile', 'Your account & settings', 'Edit your profile, see your earnings and open Settings & more.');
         tab('Home', 'Your control center', 'Come back to Home for everything new.');
       case UserRole.brand:
-        home(TourTargets.quickActions, 'Run your brand from here', 'My campaigns, Find creators, Live, Live sessions and Communities.');
-        home(TourTargets.search, 'Find the right creators', 'Search creators, stores and more by name or niche.');
+        home(TourTargets.quickActions, 'Run your brand from here', store ? 'My campaigns, Find creators, Live, Live sessions and Communities.' : 'My campaigns, Find creators, Messages and your wallet.');
+        home(TourTargets.search, 'Find the right creators', store ? 'Search creators, stores and more by name or niche.' : 'Search creators by name or niche.');
         tab('Feed', 'Show your brand', 'Post photos, reels and stories, and see what creators share.');
         tab('Messages', 'Chat with creators', 'Every conversation with the creators you work with.');
         tab('Profile', 'Your brand profile', 'Edit your brand page, see your plan and open Settings & more.');
         tab('Home', 'Your control center', 'Come back to Home for everything new.');
       case UserRole.fan:
-        home(TourTargets.quickActions, 'Everything for fans', 'Fanitt Store, Live, Live sessions, Communities and more. Tap More for the rest.');
-        home(TourTargets.search, 'Find anything', 'Search creators, lives, products and stores.');
+        home(TourTargets.quickActions, 'Everything for fans', store ? 'Fanitt Store, Live, Live sessions, Communities and more. Tap More for the rest.' : 'Creators, Feed, Messages and more.');
+        home(TourTargets.search, 'Find anything', store ? 'Search creators, lives, products and stores.' : 'Search creators and brands.');
         tab('Feed', 'See what creators post', 'Photos, reels and stories from the creators you follow.');
         tab('Creators', 'Discover creators', 'Find creators you love and follow them.');
         tab('Messages', 'Chat with creators', 'Your conversations, all in one place.');
-        tab('Profile', 'Your library & orders', 'Purchases, orders, saved posts and Settings & more.');
+        tab('Profile', store ? 'Your library & orders' : 'Your profile', store ? 'Purchases, orders, saved posts and Settings & more.' : 'Saved posts, following and Settings & more.');
         tab('Home', 'Your control center', 'Come back to Home for everything new.');
       default:
         break;

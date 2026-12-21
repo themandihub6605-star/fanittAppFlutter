@@ -1,3 +1,4 @@
+// File: lib/features/auth/presentation/screens/choose_role_screen.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -85,7 +86,8 @@ class _ChooseRoleScreenState extends State<ChooseRoleScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final (index, role) in UserRole.appRoles.indexed) ...[
+                // iPhone (first release): only Creator and Brand (see UserRole.signupRoles).
+                for (final (index, role) in UserRole.signupRoles.indexed) ...[
                   RoleCard(
                     role: role,
                     selected: _role == role,

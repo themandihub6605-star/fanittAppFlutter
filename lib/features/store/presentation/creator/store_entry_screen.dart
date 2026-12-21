@@ -152,8 +152,8 @@ class _StoreHome extends StatelessWidget {
             // Tools — like the Home quick-action tiles.
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.xxl - 4, AppSpacing.gutter, AppSpacing.sm),
-              sliver: const SliverToBoxAdapter(
-                child: _Section(title: 'Grow with your fans', subtitle: 'Go live, host sessions, sell, take paid calls'),
+              sliver: SliverToBoxAdapter(
+                child: _Section(title: 'Grow with your fans', subtitle: PurchasePolicy.showPaidCalls ? 'Go live, host sessions, sell, take paid calls' : 'Go live, host sessions and more'),
               ),
             ),
             SliverPadding(

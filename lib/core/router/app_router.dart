@@ -185,6 +185,22 @@ class AppRouter {
     pageBuilder: (context, state) => AppPages.push(state, build(state)),
   );
 
+  /// A creator-store page (store, shop, lives, live sessions, communities,
+  /// calls, FanBox, affiliate, digital products). Hidden on iPhone for the
+  /// first release — any link, banner or notification to it goes back home.
+  GoRoute _storePage(String path, Widget Function(GoRouterState state) build) => GoRoute(
+    path: path,
+    parentNavigatorKey: rootNavigatorKey,
+    redirect: (_, _) => PurchasePolicy.showStoreFeatures ? null : _homeRoute(),
+    pageBuilder: (context, state) => AppPages.push(state, build(state)),
+  );
+
+  /// The signed-in user's home (splash while sign-in isn't known yet).
+  String _homeRoute() {
+    final auth = _authBloc.state;
+    return auth is AuthAuthenticated ? auth.user.role.homeRoute : AppRoutes.splash;
+  }
+
   List<GoRoute> _appPages() => [
     _page(AppRoutes.notifications, (_) => const NotificationsScreen()),
     _page(AppRoutes.plans, (_) => const PlansScreen()),
@@ -194,7 +210,7 @@ class AppRouter {
     _page(AppRoutes.transactions, (_) => const SecureScreen(child: TransactionsScreen())),
     _page(AppRoutes.referrals, (_) => const ReferralsScreen()),
     _page(AppRoutes.posts, (_) => const MyPostsScreen()),
-    _page(AppRoutes.sessions, (_) => const MySessionsScreen()),
+    _storePage(AppRoutes.sessions, (_) => const MySessionsScreen()),
     _page(AppRoutes.campaignEditorPath, (s) => CampaignEditorScreen(draftId: s.uri.queryParameters['draft'])),
     _page(AppRoutes.campaignDetailPath, (s) => CampaignDetailScreen(campaignId: s.pathParameters['id']!)),
     _page(AppRoutes.manageCampaignPath, (s) => CampaignManageScreen(campaignId: s.pathParameters['id']!)),
@@ -205,14 +221,14 @@ class AppRouter {
     // Brand → My campaigns (a page now, not a tab).
     _page(AppRoutes.brandCampaigns, (_) => const BrandCampaignsScreen()),
     _page(AppRoutes.brandProfilePath, (s) => BrandProfileScreen(slug: s.pathParameters['slug']!)),
-    _page(AppRoutes.communities, (_) => const CommunitiesScreen()),
-    _page(AppRoutes.communityDetailPath, (s) => CommunityDetailScreen(slug: s.pathParameters['slug']!)),
-    _page(AppRoutes.communityPostPath, (s) => CommunityPostScreen(postId: s.pathParameters['postId']!)),
-    _page(AppRoutes.communityForm, (s) => CommunityFormScreen(community: s.extra is Community ? s.extra! as Community : null)),
-    _page(AppRoutes.communityChat, (s) => s.extra is Community
+    _storePage(AppRoutes.communities, (_) => const CommunitiesScreen()),
+    _storePage(AppRoutes.communityDetailPath, (s) => CommunityDetailScreen(slug: s.pathParameters['slug']!)),
+    _storePage(AppRoutes.communityPostPath, (s) => CommunityPostScreen(postId: s.pathParameters['postId']!)),
+    _storePage(AppRoutes.communityForm, (s) => CommunityFormScreen(community: s.extra is Community ? s.extra! as Community : null)),
+    _storePage(AppRoutes.communityChat, (s) => s.extra is Community
         ? CommunityChatScreen(community: s.extra! as Community)
         : const CommunitiesScreen()),
-    _page(AppRoutes.communityMembers, (s) => s.extra is Community
+    _storePage(AppRoutes.communityMembers, (s) => s.extra is Community
         ? CommunityMembersScreen(community: s.extra! as Community)
         : const CommunitiesScreen()),
     _page(AppRoutes.feed, (_) => const FeedScreen()),
@@ -235,48 +251,48 @@ class AppRouter {
       ),
     ),
     // Fanitt Store
-    _page(AppRoutes.store, (_) => const StoreEntryScreen()),
-    _page(AppRoutes.storeProducts, (_) => const MyProductsScreen()),
-    _page(AppRoutes.storeProductEditorPath, (s) => ProductEditorScreen(productId: s.uri.queryParameters['id'])),
-    _page(AppRoutes.storeSales, (_) => const StoreSalesScreen()),
-    _page(AppRoutes.storePagePath, (s) => StorePageScreen(slug: s.pathParameters['slug']!)),
-    _page(AppRoutes.storeProductPath, (s) => ProductDetailScreen(productId: s.pathParameters['id']!)),
-    _page(AppRoutes.library, (_) => const SecureScreen(child: LibraryScreen())),
-    _page(AppRoutes.stores, (_) => const StoreDiscoverScreen(showBack: true)),
-    _page(AppRoutes.storeLives, (_) => const MyLivesScreen()),
+    _storePage(AppRoutes.store, (_) => const StoreEntryScreen()),
+    _storePage(AppRoutes.storeProducts, (_) => const MyProductsScreen()),
+    _storePage(AppRoutes.storeProductEditorPath, (s) => ProductEditorScreen(productId: s.uri.queryParameters['id'])),
+    _storePage(AppRoutes.storeSales, (_) => const StoreSalesScreen()),
+    _storePage(AppRoutes.storePagePath, (s) => StorePageScreen(slug: s.pathParameters['slug']!)),
+    _storePage(AppRoutes.storeProductPath, (s) => ProductDetailScreen(productId: s.pathParameters['id']!)),
+    _storePage(AppRoutes.library, (_) => const SecureScreen(child: LibraryScreen())),
+    _storePage(AppRoutes.stores, (_) => const StoreDiscoverScreen(showBack: true)),
+    _storePage(AppRoutes.storeLives, (_) => const MyLivesScreen()),
     // Other creators' lives (Home → Live). Own lives: My store → Stream Live.
-    _page(LiveDiscoverScreen.route, (_) => const LiveDiscoverScreen()),
+    _storePage(LiveDiscoverScreen.route, (_) => const LiveDiscoverScreen()),
     // Communities I own (My store → Community). Discover: AppRoutes.communities.
-    _page(MyCommunitiesScreen.route, (_) => const MyCommunitiesScreen()),
+    _storePage(MyCommunitiesScreen.route, (_) => const MyCommunitiesScreen()),
     // Talk 1:1 with experts — See all (search + categories).
-    _page(TalkExpertsScreen.route, (_) => const TalkExpertsScreen()),
-    _page(AppRoutes.storeLiveNew, (state) => CreateLiveScreen(communityId: state.uri.queryParameters['community'])),
-    _page(AppRoutes.storeCalls, (_) => const CallSettingsScreen()),
-    _page(AppRoutes.liveDetailPath, (s) => LiveDetailScreen(liveId: s.pathParameters['id']!, invite: s.uri.queryParameters['invite'])),
-    _page(AppRoutes.liveRoom, (s) => s.extra is LiveRoomArgs ? SecureScreen(child: LiveRoomScreen(args: s.extra! as LiveRoomArgs)) : const StoreDiscoverScreen(showBack: true)),
-    _page(AppRoutes.storeCallPath, (s) => SecureScreen(child: CallScreen(callId: s.pathParameters['id']!))),
-    _page(AppRoutes.storeAffiliate, (_) => const MyAffiliateScreen()),
-    _page(AppRoutes.storeFanbox, (_) => const FanBoxReceivedScreen()),
-    _page(AppRoutes.storeAnalytics, (_) => const StoreAnalyticsScreen()),
-    _page(AppRoutes.meets, (_) => const MeetsScreen()),
+    _storePage(TalkExpertsScreen.route, (_) => const TalkExpertsScreen()),
+    _storePage(AppRoutes.storeLiveNew, (state) => CreateLiveScreen(communityId: state.uri.queryParameters['community'])),
+    _storePage(AppRoutes.storeCalls, (_) => const CallSettingsScreen()),
+    _storePage(AppRoutes.liveDetailPath, (s) => LiveDetailScreen(liveId: s.pathParameters['id']!, invite: s.uri.queryParameters['invite'])),
+    _storePage(AppRoutes.liveRoom, (s) => s.extra is LiveRoomArgs ? SecureScreen(child: LiveRoomScreen(args: s.extra! as LiveRoomArgs)) : const StoreDiscoverScreen(showBack: true)),
+    _storePage(AppRoutes.storeCallPath, (s) => SecureScreen(child: CallScreen(callId: s.pathParameters['id']!))),
+    _storePage(AppRoutes.storeAffiliate, (_) => const MyAffiliateScreen()),
+    _storePage(AppRoutes.storeFanbox, (_) => const FanBoxReceivedScreen()),
+    _storePage(AppRoutes.storeAnalytics, (_) => const StoreAnalyticsScreen()),
+    _storePage(AppRoutes.meets, (_) => const MeetsScreen()),
     _page(AppRoutes.search, (s) => HomeSearchScreen(showFilters: s.uri.queryParameters['filters'] == '1')),
     _page(AppRoutes.savedPosts, (_) => const FeedScreen(savedOnly: true)),
     _page(AppRoutes.postDetailPath, (s) => FeedScreen(postId: s.pathParameters['id'])),
-    _page(AppRoutes.products, (s) => ProductsScreen(initialCategory: s.uri.queryParameters['category'])),
-    _page(AppRoutes.meetDetailPath, (s) => MeetDetailScreen(meetId: s.pathParameters['id']!)),
-    _page(AppRoutes.meetRoom, (s) => s.extra is MeetRoomArgs ? SecureScreen(child: MeetRoomScreen(args: s.extra! as MeetRoomArgs)) : const MeetsScreen()),
+    _storePage(AppRoutes.products, (s) => ProductsScreen(initialCategory: s.uri.queryParameters['category'])),
+    _storePage(AppRoutes.meetDetailPath, (s) => MeetDetailScreen(meetId: s.pathParameters['id']!)),
+    _storePage(AppRoutes.meetRoom, (s) => s.extra is MeetRoomArgs ? SecureScreen(child: MeetRoomScreen(args: s.extra! as MeetRoomArgs)) : const MeetsScreen()),
     // Fanitt Store — physical products
-    _page(AppRoutes.shop, (s) => ShopHomeScreen(storeId: s.uri.queryParameters['store'], storeName: s.uri.queryParameters['name'], initialCategory: s.uri.queryParameters['category'])),
-    _page(AppRoutes.shopCart, (_) => const CartScreen()),
-    _page(AppRoutes.shopCheckout, (s) => CheckoutScreen(args: s.extra is CheckoutArgs ? s.extra! as CheckoutArgs : const CheckoutArgs())),
-    _page(AppRoutes.shopOrderPlaced, (s) => s.extra is OrderPlacedArgs ? OrderPlacedScreen(args: s.extra! as OrderPlacedArgs) : const MyShopOrdersScreen()),
-    _page(AppRoutes.shopOrders, (_) => const MyShopOrdersScreen()),
-    _page(AppRoutes.shopOrderPath, (s) => ShopOrderDetailScreen(orderId: s.pathParameters['id']!)),
-    _page(AppRoutes.shopProductPath, (s) => ShopProductScreen(productId: s.pathParameters['id']!)),
-    _page(AppRoutes.shopProductEditorPath, (s) => ShopProductEditorScreen(productId: s.uri.queryParameters['id'])),
-    _page(AppRoutes.sellerShopProducts, (_) => const SellerProductsScreen()),
-    _page(AppRoutes.sellerShopOrders, (s) => SellerOrdersScreen(initialTab: int.tryParse(s.uri.queryParameters['tab'] ?? '') ?? 0)),
-    _page(AppRoutes.sellerShopOrderPath, (s) => SellerOrderDetailScreen(orderId: s.pathParameters['id']!)),
+    _storePage(AppRoutes.shop, (s) => ShopHomeScreen(storeId: s.uri.queryParameters['store'], storeName: s.uri.queryParameters['name'], initialCategory: s.uri.queryParameters['category'])),
+    _storePage(AppRoutes.shopCart, (_) => const CartScreen()),
+    _storePage(AppRoutes.shopCheckout, (s) => CheckoutScreen(args: s.extra is CheckoutArgs ? s.extra! as CheckoutArgs : const CheckoutArgs())),
+    _storePage(AppRoutes.shopOrderPlaced, (s) => s.extra is OrderPlacedArgs ? OrderPlacedScreen(args: s.extra! as OrderPlacedArgs) : const MyShopOrdersScreen()),
+    _storePage(AppRoutes.shopOrders, (_) => const MyShopOrdersScreen()),
+    _storePage(AppRoutes.shopOrderPath, (s) => ShopOrderDetailScreen(orderId: s.pathParameters['id']!)),
+    _storePage(AppRoutes.shopProductPath, (s) => ShopProductScreen(productId: s.pathParameters['id']!)),
+    _storePage(AppRoutes.shopProductEditorPath, (s) => ShopProductEditorScreen(productId: s.uri.queryParameters['id'])),
+    _storePage(AppRoutes.sellerShopProducts, (_) => const SellerProductsScreen()),
+    _storePage(AppRoutes.sellerShopOrders, (s) => SellerOrdersScreen(initialTab: int.tryParse(s.uri.queryParameters['tab'] ?? '') ?? 0)),
+    _storePage(AppRoutes.sellerShopOrderPath, (s) => SellerOrderDetailScreen(orderId: s.pathParameters['id']!)),
     // fanitt://open/store — the redirect below sends each role to the right place.
     GoRoute(path: AppRoutes.storeLink, redirect: (_, _) => AppRoutes.splash),
     // Shared links — open the shared item on top of the user's home.
@@ -305,14 +321,6 @@ class AppRouter {
   /// Just the path (+ query) of a link — an App Link can arrive as the full
   /// https://fanitt.com/open/... address.
   static String _linkPath(Uri uri) => Uri(path: uri.path, query: uri.hasQuery ? uri.query : null).toString();
-
-  /// Digital-product screens: the marketplace, the creator's
-  /// products and digital sales, and the buyer's library.
-  static bool _isDigitalProductLocation(String location) =>
-      location == AppRoutes.products ||
-          location.startsWith(AppRoutes.storeProducts) ||
-          location == AppRoutes.storeSales ||
-          location == AppRoutes.library;
 
   String? _redirect(BuildContext context, GoRouterState state) {
     final auth = _authBloc.state;
@@ -361,11 +369,6 @@ class AppRouter {
         if (!FeatureFlags.storeOn && FeatureFlags.isShopLocation(location)) {
           return user.role.homeRoute;
         }
-        // iPhone: digital products are hidden (App Review 2.1(a)), so any link,
-        // banner or notification to them goes back home instead.
-        if (!PurchasePolicy.showDigitalProducts && _isDigitalProductLocation(location)) {
-          return user.role.homeRoute;
-        }
         // Store tools (go live, calls, products, FanBox, affiliate, sales,
         // analytics) need a live Fanitt Store — otherwise go to the store page.
         if (user.role == UserRole.creator && StoreAccess.isToolLocation(location) && StoreAccess.blocksFor(user.id)) {
@@ -376,6 +379,8 @@ class AppRouter {
           return AppRoutes.completeProfile;
         }
         // App link from the website banner: creators to their store, everyone else to shopping.
+        // iPhone (no store yet): straight home.
+        if (location == AppRoutes.storeLink && !PurchasePolicy.showStoreFeatures) return user.role.homeRoute;
         if (location == AppRoutes.storeLink) {
           return switch (user.role) {
             UserRole.creator => AppRoutes.store,

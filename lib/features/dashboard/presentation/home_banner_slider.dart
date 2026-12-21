@@ -1,3 +1,4 @@
+// File: lib/features/dashboard/presentation/home_banner_slider.dart
 import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -12,6 +13,7 @@ import '../../../core/enums/user_role.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/services/link_opener.dart';
+import '../../../core/services/purchase_policy.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -76,6 +78,12 @@ Future<void> openHomeBanner(BuildContext context, HomeBanner b) async {
   sl<ApiClient>().post('/home/banners/${b.id}/click', parser: (_) => null).ignore();
   final v = b.linkValue;
   final role = _roleOf(context);
+  // iPhone (first release): banners that point to store things do nothing.
+  if (!PurchasePolicy.showStoreFeatures) {
+    const storeScreens = {'store', 'products', 'stores', 'communities', 'meets', 'library'};
+    const storeLinks = {'community', 'store', 'product', 'live', 'meet'};
+    if ((b.linkType == 'screen' && storeScreens.contains(v)) || storeLinks.contains(b.linkType)) return;
+  }
   switch (b.linkType) {
     case 'screen':
       if (v == 'campaigns') {

@@ -19,6 +19,9 @@ import 'package:flutter/foundation.dart';
 /// empty "Digital products" screens as placeholder content. See
 /// [showDigitalProducts].
 ///
+/// For the first iPhone release all creator-store features are hidden too
+/// (store, shop, lives, live sessions, communities). See [showStoreFeatures].
+///
 /// Important: on iPhone never show a price-to-pay, a "buy on the website"
 /// message or a link to the website for these — Apple rejects that too.
 abstract final class PurchasePolicy {
@@ -32,6 +35,13 @@ abstract final class PurchasePolicy {
   /// FanBox tips (sending and the creator's "tips received" screen).
   /// false on iPhone / iPad.
   static bool get showTips => kIsWeb || defaultTargetPlatform != TargetPlatform.iOS;
+
+  /// Everything creator-store related: My store, creator stores, the merch
+  /// shop, Live, Live sessions, Communities, calls, FanBox, affiliate and
+  /// digital products. false on iPhone / iPad for now — the first iPhone
+  /// release only has brand ↔ creator campaigns, the feed and messages.
+  /// These come back to iPhone one by one after the app is approved.
+  static bool get showStoreFeatures => kIsWeb || defaultTargetPlatform != TargetPlatform.iOS;
 
   /// Digital products everywhere (marketplace, home rail and buttons, store
   /// page section, creator tool, digital sales, library). false on iPhone / iPad.

@@ -424,7 +424,7 @@ class _FanProfileState extends State<_FanProfile> {
                     (label: 'Following', value: widget.stats?.following ?? _following?.length, onTap: () => context.push(AppRoutes.following)),
                     // iPhone: no digital products or library (App Review 2.1(a)).
                     if (PurchasePolicy.showDigitalProducts) (label: 'Purchases', value: _library?.length, onTap: () => context.push(AppRoutes.library)),
-                    (label: 'Communities', value: _communities?.length, onTap: () => context.push(AppRoutes.communities)),
+                    if (PurchasePolicy.showStoreFeatures) (label: 'Communities', value: _communities?.length, onTap: () => context.push(AppRoutes.communities)),
                   ],
                 ),
               ),
@@ -440,7 +440,28 @@ class _FanProfileState extends State<_FanProfile> {
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: palette.border.withValues(alpha: 0.7)),
                 ),
-                child: Column(
+                // iPhone (first release): no library or shop orders — 3 + 3 links.
+                child: !PurchasePolicy.showStoreFeatures
+                    ? Column(
+                  children: [
+                    Row(
+                      children: [
+                        _FanLink(icon: AppIcons.wallet, label: Fmt.money(user.walletBalance), color: const Color(0xFFF59E0B), onTap: () => context.push(AppRoutes.wallet)),
+                        _FanLink(icon: AppIcons.bookmark, label: 'Saved', color: const Color(0xFFE11D48), onTap: () => context.push(AppRoutes.savedPosts)),
+                        _FanLink(icon: AppIcons.userPlus, label: 'Following', color: const Color(0xFF14B8A6), onTap: () => context.push(AppRoutes.following)),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        _FanLink(icon: AppIcons.receipt, label: 'Activity', color: AppColors.success, onTap: () => context.push(AppRoutes.transactions)),
+                        _FanLink(icon: AppIcons.bell, label: 'Alerts', color: AppColors.info, onTap: () => context.push(AppRoutes.notifications)),
+                        _FanLink(icon: AppIcons.gift, label: 'Refer & earn', color: AppColors.error, onTap: () => context.push(AppRoutes.referrals)),
+                      ],
+                    ),
+                  ],
+                )
+                    : Column(
                   children: [
                     Row(
                       children: [
@@ -552,8 +573,8 @@ class _FanProfileState extends State<_FanProfile> {
               ),
             ),
 
-            // Communities you're in
-            _FanSection(
+            // Communities you're in — not on iPhone for now.
+            if (PurchasePolicy.showStoreFeatures) _FanSection(
               title: 'Your communities',
               onSeeAll: () => context.push(AppRoutes.communities),
               child: _communities == null

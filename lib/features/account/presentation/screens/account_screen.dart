@@ -91,7 +91,8 @@ class AccountScreen extends StatelessWidget {
             ];
             final store = <Widget>[
               // Agencies don't shop — no store section for them.
-              if (role != UserRole.agency) ...[
+              // iPhone (first release): no stores, shop, orders or library.
+              if (role != UserRole.agency && PurchasePolicy.showStoreFeatures) ...[
                 // Creators find Explore stores in Home → Quick actions → More.
                 if (!isFan && !isCreator) _Tile(icon: AppIcons.storeFilled, title: 'Explore stores', onTap: () => context.push(AppRoutes.stores)),
                 // Physical shop (merch) — on Home for everyone while it's on.

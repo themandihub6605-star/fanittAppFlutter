@@ -300,7 +300,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
       key: const ValueKey('roles'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final (index, role) in UserRole.appRoles.indexed) ...[
+        // iPhone (first release): only Creator and Brand (see UserRole.signupRoles).
+        for (final (index, role) in UserRole.signupRoles.indexed) ...[
           RoleCard(
             role: role,
             selected: _role == role,

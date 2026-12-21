@@ -100,7 +100,7 @@ class _CreatorHomeView extends StatelessWidget {
                   HomeHeroSlider(topInset: MediaQuery.paddingOf(context).top),
                   const Padding(padding: _gutter, child: AppUpdateBanner()),
                   if (auth is AuthAuthenticated) Padding(padding: _gutter, child: ProfileCompletionBanner(user: auth.user)),
-                  KeyedSubtree(key: TourTargets.search, child: const HomeSearchBar(hint: 'Search creators, brands, stores…')),
+                  KeyedSubtree(key: TourTargets.search, child: HomeSearchBar(hint: PurchasePolicy.showStoreFeatures ? 'Search creators, brands, stores…' : 'Search creators and brands…')),
                   const SizedBox(height: AppSpacing.lg),
 
                   // Followers / profile views / reviews moved to the Profile tab.
@@ -130,16 +130,25 @@ class _CreatorHomeView extends StatelessWidget {
                         final messages = HomeAction(icon: AppIcons.messages, label: 'Messages', color: const Color(0xFF0EA5E9), onTap: () => context.go(AppRoutes.creatorMessages));
                         final products = HomeAction(icon: AppIcons.package, label: 'Digital products', color: const Color(0xFF0D9488), onTap: () => context.push(AppRoutes.products));
                         final refer = HomeAction(icon: AppIcons.gift, label: 'Refer & earn', color: AppColors.error, onTap: () => context.push(AppRoutes.referrals));
+                        final wallet = HomeAction(icon: AppIcons.wallet, label: 'Wallet', color: const Color(0xFFF59E0B), onTap: () => context.push(AppRoutes.wallet));
+                        final myPosts = HomeAction(icon: AppIcons.image, label: 'My posts', color: const Color(0xFFDB2777), onTap: () => context.push(AppRoutes.posts));
+                        final feed = HomeAction(icon: AppIcons.feed, label: 'Feed', color: const Color(0xFF6366F1), onTap: () => context.go(AppRoutes.creatorFeed));
+                        final activity = HomeAction(icon: AppIcons.receipt, label: 'Activity', color: const Color(0xFF16A34A), onTap: () => context.push(AppRoutes.transactions));
+                        final following = HomeAction(icon: AppIcons.userPlus, label: 'Following', color: const Color(0xFF14B8A6), onTap: () => context.push(AppRoutes.following));
+                        final saved = HomeAction(icon: AppIcons.bookmark, label: 'Saved', color: const Color(0xFFE11D48), onTap: () => context.push(AppRoutes.savedPosts));
+                        final editProfile = HomeAction(icon: AppIcons.pencil, label: 'Edit profile', color: AppColors.info, onTap: () => context.push(AppRoutes.editProfile));
                         final rest = [
                           HomeAction(icon: AppIcons.storeFilled, label: 'Explore stores', color: const Color(0xFF00A3A3), onTap: () => context.push(AppRoutes.stores)),
-                          HomeAction(icon: AppIcons.wallet, label: 'Wallet', color: const Color(0xFFF59E0B), onTap: () => context.push(AppRoutes.wallet)),
-                          HomeAction(icon: AppIcons.image, label: 'My posts', color: const Color(0xFFDB2777), onTap: () => context.push(AppRoutes.posts)),
-                          HomeAction(icon: AppIcons.feed, label: 'Feed', color: const Color(0xFF6366F1), onTap: () => context.go(AppRoutes.creatorFeed)),
-                          HomeAction(icon: AppIcons.receipt, label: 'Activity', color: const Color(0xFF16A34A), onTap: () => context.push(AppRoutes.transactions)),
-                          HomeAction(icon: AppIcons.userPlus, label: 'Following', color: const Color(0xFF14B8A6), onTap: () => context.push(AppRoutes.following)),
-                          HomeAction(icon: AppIcons.bookmark, label: 'Saved', color: const Color(0xFFE11D48), onTap: () => context.push(AppRoutes.savedPosts)),
-                          HomeAction(icon: AppIcons.pencil, label: 'Edit profile', color: AppColors.info, onTap: () => context.push(AppRoutes.editProfile)),
+                          wallet, myPosts, feed, activity, following, saved, editProfile,
                         ];
+                        // iPhone (first release): only campaigns, brands, feed and money — no store,
+                        // lives, sessions or communities.
+                        if (!PurchasePolicy.showStoreFeatures) {
+                          return HomeQuickActions(
+                            actions: [campaigns, brands, messages, wallet, plans, refer],
+                            more: [myPosts, feed, activity, following, saved, editProfile],
+                          );
+                        }
                         // iPhone: no digital products (App Review 2.1(a)).
                         final digital = PurchasePolicy.showDigitalProducts;
                         // The first tile is the big one; 5 more show, the rest are under "More".
@@ -157,7 +166,8 @@ class _CreatorHomeView extends StatelessWidget {
                   ),
 
                   // Store banner — wider than the cards (12px side margins) and taller.
-                  const Padding(padding: EdgeInsets.fromLTRB(12, AppSpacing.xl, 12, 0), child: StorePromoBanner()),
+                  // Not on iPhone for now (no store in the first release).
+                  if (PurchasePolicy.showStoreFeatures) const Padding(padding: EdgeInsets.fromLTRB(12, AppSpacing.xl, 12, 0), child: StorePromoBanner()),
 
                   // Picked for you — campaigns matched to the profile (loads itself).
                   homeGap,

@@ -369,7 +369,8 @@ class _LoadedState extends State<_Loaded> {
                       ],
 
                       // Their Fanitt Store
-                      if (data.store != null) _StoreCard(store: data.store!),
+                      // Not on iPhone for now (no stores in the first release).
+                      if (data.store != null && PurchasePolicy.showStoreFeatures) _StoreCard(store: data.store!),
 
                       // Content first.
                       if (data.posts.isNotEmpty) _Section(title: 'Posts & reels', icon: AppIcons.image, padded: false, child: _ContentGrid(posts: data.posts)),
@@ -431,8 +432,8 @@ class _LoadedState extends State<_Loaded> {
                           ),
                         ),
 
-                      // Upcoming live sessions
-                      if (data.sessions.isNotEmpty)
+                      // Upcoming live sessions — not on iPhone for now.
+                      if (data.sessions.isNotEmpty && PurchasePolicy.showStoreFeatures)
                         _Section(
                           title: 'Upcoming sessions',
                           icon: AppIcons.videoCamera,

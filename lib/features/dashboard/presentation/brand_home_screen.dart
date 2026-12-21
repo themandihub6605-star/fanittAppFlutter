@@ -192,6 +192,10 @@ class _BrandHomeView extends StatelessWidget {
                         ];
                         // iPhone: no digital products (App Review 2.1(a)).
                         final digital = PurchasePolicy.showDigitalProducts;
+                        // iPhone (first release): campaigns, creators, messages and money only.
+                        if (!PurchasePolicy.showStoreFeatures) {
+                          return HomeQuickActions(actions: [myCampaigns, findCreators, messages, ...rest]);
+                        }
                         // The first tile is the big one; 5 more show, the rest are under "More".
                         return storeOn
                             ? HomeQuickActions(

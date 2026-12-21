@@ -54,7 +54,7 @@ class FanHomeScreen extends StatelessWidget {
             children: [
               HomeHeroSlider(topInset: MediaQuery.paddingOf(context).top),
               const Padding(padding: _gutter, child: AppUpdateBanner()),
-              KeyedSubtree(key: TourTargets.search, child: const HomeSearchBar(hint: 'Search creators, lives, products…')),
+              KeyedSubtree(key: TourTargets.search, child: HomeSearchBar(hint: PurchasePolicy.showStoreFeatures ? 'Search creators, lives, products…' : 'Search creators and brands…')),
               const SizedBox(height: AppSpacing.lg),
 
               // What a fan does on Fanitt. The admin's Fanitt Store switch only
@@ -79,6 +79,9 @@ class FanHomeScreen extends StatelessWidget {
                   final refer = HomeAction(icon: AppIcons.gift, label: 'Refer & earn', color: AppColors.error, onTap: () => context.push(AppRoutes.referrals));
                   // iPhone: no digital products or library (App Review 2.1(a)).
                   final digital = PurchasePolicy.showDigitalProducts;
+                  // iPhone (first release): no store, shop, lives, sessions or communities.
+                  final storeFeatures = PurchasePolicy.showStoreFeatures;
+                  final editProfile = HomeAction(icon: AppIcons.pencil, label: 'Edit profile', color: AppColors.info, onTap: () => context.push(AppRoutes.editProfile));
 
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -89,7 +92,12 @@ class FanHomeScreen extends StatelessWidget {
                       // Keyed so the first-time walkthrough can point at Quick actions.
                       KeyedSubtree(
                         key: TourTargets.quickActions,
-                        child: storeOn
+                        child: !storeFeatures
+                            ? HomeQuickActions(
+                          actions: [creators, feed, messages, following, saved, refer],
+                          more: [editProfile],
+                        )
+                            : storeOn
                             ? HomeQuickActions(
                           actions: [shop, live, sessions, communities, digital ? products : creators, stores],
                           more: [if (digital) library, orders, if (digital) creators, feed, messages, following, saved, refer],
@@ -101,7 +109,7 @@ class FanHomeScreen extends StatelessWidget {
                         ),
                       ),
 
-                      ...[
+                      if (storeFeatures) ...[
                         // Lives first — join your creators while they're on. Takes no
                         // space when nobody is live, and adds its own top gap when shown.
                         LiveNowStories(refresh: homeRefreshTick),
@@ -121,7 +129,7 @@ class FanHomeScreen extends StatelessWidget {
                       HomeSections(
                         showCampaigns: false,
                         showBrands: false,
-                        hide: {'live', if (!digital) 'products'},
+                        hide: {'live', if (!digital) 'products', if (!storeFeatures) ...{'livenow', 'meets', 'communities', 'products', 'shop', 'stores'}},
                       ),
                     ],
                   );

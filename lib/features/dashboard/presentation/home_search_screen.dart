@@ -1,3 +1,4 @@
+// File: lib/features/dashboard/presentation/home_search_screen.dart
 import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -9,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/guards/profile_gate.dart';
 import '../../../core/router/app_routes.dart';
+import '../../../core/services/purchase_policy.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_palette.dart';
@@ -30,6 +32,9 @@ enum _Kind {
 
   const _Kind(this.label);
   final String label;
+
+  /// iPhone (first release): only creators and brands — no communities or stores.
+  static List<_Kind> get shown => PurchasePolicy.showStoreFeatures ? values : const [all, creators, brands];
 }
 
 class _Hit {
@@ -125,7 +130,7 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
           imageUrl: b.logoUrl,
           route: AppRoutes.brandProfile(b.profile.slug),
         )).toList()),
-      if (want(_Kind.communities))
+      if (want(_Kind.communities) && PurchasePolicy.showStoreFeatures)
         safe(() async => (await sl<CommunityRepository>().list(search: q)).items.take(10).map((c) => _Hit(
           kind: _Kind.communities,
           title: c.name,
@@ -134,7 +139,7 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
           route: AppRoutes.communityDetail(c.slug),
           verified: c.isVerified,
         )).toList()),
-      if (want(_Kind.stores))
+      if (want(_Kind.stores) && PurchasePolicy.showStoreFeatures)
         safe(() async => (await sl<StoreRepository>().stores(search: q)).items.take(10).map((s) => _Hit(
           kind: _Kind.stores,
           title: s.name,
@@ -194,10 +199,10 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.xs),
-              itemCount: _Kind.values.length,
+              itemCount: _Kind.shown.length,
               separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.xs),
               itemBuilder: (context, i) {
-                final k = _Kind.values[i];
+                final k = _Kind.shown[i];
                 if (k == _Kind.creators && !_canSeeCreators) return const SizedBox.shrink();
                 final selected = _kind == k;
                 return ChoiceChip(
@@ -224,7 +229,11 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
   Widget _results(BuildContext context, String q) {
     final palette = context.palette;
     if (q.length < 2) {
-      return _Empty(icon: AppIcons.search, title: 'Search Fanitt', message: 'Find creators, brands, communities and creator stores.');
+      return _Empty(
+        icon: AppIcons.search,
+        title: 'Search Fanitt',
+        message: PurchasePolicy.showStoreFeatures ? 'Find creators, brands, communities and creator stores.' : 'Find creators and brands.',
+      );
     }
     if (_loading && _hits.isEmpty) {
       return ListView.builder(

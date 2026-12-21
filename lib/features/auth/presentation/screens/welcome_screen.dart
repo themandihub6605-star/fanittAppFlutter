@@ -41,11 +41,15 @@ class _Scene {
 }
 
 // Not const: the store line depends on the platform (no paid calls on iPhone).
+// iPhone (first release): only the brand × creator scene — no lives, store
+// or communities yet.
 final _scenes = [
   _Scene('Brands × Creators', 'Team up on campaigns — payment stays safe in escrow'),
-  _Scene('Go live with fans', 'Fans join live streams, chat and send love'),
-  _Scene('Sell to your fans', PurchasePolicy.showPaidCalls ? 'Merch, digital products and paid calls' : 'Merch and digital products'),
-  _Scene('Build a community', 'Posts, group chat and members-only lives'),
+  if (PurchasePolicy.showStoreFeatures) ...[
+    _Scene('Go live with fans', 'Fans join live streams, chat and send love'),
+    _Scene('Sell to your fans', PurchasePolicy.showPaidCalls ? 'Merch, digital products and paid calls' : 'Merch and digital products'),
+    _Scene('Build a community', 'Posts, group chat and members-only lives'),
+  ],
 ];
 
 /// After onboarding: an auto-playing show of what Fanitt does (brand ×

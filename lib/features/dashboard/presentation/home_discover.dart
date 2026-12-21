@@ -2223,6 +2223,8 @@ class _HomeSectionsState extends State<HomeSections> {
     String sub(String fallback) => c.subtitle.isEmpty ? fallback : c.subtitle;
     return switch (c.key) {
     // Creators live now / coming up — round photos with names.
+    // iPhone (first release): no lives, live sessions or communities.
+      'live' || 'meets' || 'communities' when !PurchasePolicy.showStoreFeatures => const SizedBox.shrink(),
       'live' => LiveNowStories(refresh: homeRefreshTick),
       'creators' => CreatorsRail(title: t('Top creators'), subtitle: sub('Discover creators to work with'), pinned: c.pinned, onlyPinned: c.onlyPinned),
       'campaigns' => CampaignsRail(title: t('Open campaigns'), subtitle: sub('Paid & barter collaborations'), pinned: c.pinned, onlyPinned: c.onlyPinned, onSeeAll: widget.campaignsSeeAll),
@@ -2231,7 +2233,7 @@ class _HomeSectionsState extends State<HomeSections> {
       'brands' => const SizedBox.shrink(),
       'communities' => CommunitiesList(title: t('Trending communities'), subtitle: sub('Join the conversation'), pinned: c.pinned, onlyPinned: c.onlyPinned),
     // iPhone: no digital products (App Review 2.1(a)).
-      'products' when !PurchasePolicy.showDigitalProducts => const SizedBox.shrink(),
+      'products' when !PurchasePolicy.showDigitalProducts || !PurchasePolicy.showStoreFeatures => const SizedBox.shrink(),
       'products' => ProductsRail(title: t('Digital products'), subtitle: sub('Courses, ebooks, templates — instant download'), pinned: c.pinned, onlyPinned: c.onlyPinned),
     // Creator stores are reached from their products ("Visit store").
       'stores' => const SizedBox.shrink(),
@@ -2259,15 +2261,15 @@ class _HomeSectionsState extends State<HomeSections> {
       children: [
         // Creators live right now — round photos in one row (hidden when no one is live).
         // Admin layout has no 'live' section → show the live row at the top instead.
-        if (!widget.hide.contains('livenow') && !widget.hide.contains('live') && !sections.any((c) => c.key == 'live')) LiveNowStories(refresh: homeRefreshTick),
+        if (PurchasePolicy.showStoreFeatures && !widget.hide.contains('livenow') && !widget.hide.contains('live') && !sections.any((c) => c.key == 'live')) LiveNowStories(refresh: homeRefreshTick),
         // Keyed by the layout so a changed order or pin list rebuilds the rails.
         for (final c in sections) ...[
           // Fanitt Store (physical products) sits just before Digital products.
-          if (storeOn && c.key == 'products' && !widget.hide.contains('shop')) ShopHomeSection(refresh: homeRefreshTick),
+          if (storeOn && PurchasePolicy.showStoreFeatures && c.key == 'products' && !widget.hide.contains('shop')) ShopHomeSection(refresh: homeRefreshTick),
           if (c.key != 'brands' && c.key != 'stores' && !widget.hide.contains(c.key) && (widget.showCampaigns || c.key != 'campaigns'))
             KeyedSubtree(key: ValueKey('${c.key}-${c.title}-${c.onlyPinned}-${c.pinned.join(',')}'), child: _build(c)),
         ],
-        if (storeOn && !sections.any((c) => c.key == 'products') && !widget.hide.contains('shop')) ShopHomeSection(refresh: homeRefreshTick),
+        if (storeOn && PurchasePolicy.showStoreFeatures && !sections.any((c) => c.key == 'products') && !widget.hide.contains('shop')) ShopHomeSection(refresh: homeRefreshTick),
         // Brands: a slow, endless logo strip at the very bottom.
         if (brands != null && widget.showBrands)
           BrandLogoStrip(
