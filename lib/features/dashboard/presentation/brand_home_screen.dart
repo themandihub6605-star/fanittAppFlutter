@@ -190,15 +190,17 @@ class _BrandHomeView extends StatelessWidget {
                           HomeAction(icon: AppIcons.userPlus, label: 'Following', color: const Color(0xFF14B8A6), onTap: () => context.push(AppRoutes.following)),
                           HomeAction(icon: AppIcons.pencil, label: 'Edit profile', color: AppColors.info, onTap: () => context.push(AppRoutes.editProfile)),
                         ];
+                        // iPhone: no digital products (App Review 2.1(a)).
+                        final digital = PurchasePolicy.showDigitalProducts;
                         // The first tile is the big one; 5 more show, the rest are under "More".
                         return storeOn
                             ? HomeQuickActions(
                           actions: [myCampaigns, findCreators, live, sessions, communities, fanittStore],
-                          more: [products, messages, ...rest],
+                          more: [if (digital) products, messages, ...rest],
                         )
                             : HomeQuickActions(
-                          actions: [myCampaigns, findCreators, live, sessions, communities, products],
-                          more: [messages, ...rest],
+                          actions: [myCampaigns, findCreators, live, sessions, communities, digital ? products : messages],
+                          more: [if (digital) messages, ...rest],
                         );
                       },
                     ),

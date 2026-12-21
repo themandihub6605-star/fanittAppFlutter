@@ -43,6 +43,7 @@ import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/store/data/store_access.dart';
 import '../services/secure_screen.dart';
 import '../services/feature_flags.dart';
+import '../services/purchase_policy.dart';
 import '../../features/auth/presentation/cubits/choose_role_cubit.dart';
 import '../../features/auth/presentation/cubits/forgot_password_cubit.dart';
 import '../../features/auth/presentation/cubits/login_cubit.dart';
@@ -305,6 +306,14 @@ class AppRouter {
   /// https://fanitt.com/open/... address.
   static String _linkPath(Uri uri) => Uri(path: uri.path, query: uri.hasQuery ? uri.query : null).toString();
 
+  /// Digital-product screens: the marketplace, the creator's
+  /// products and digital sales, and the buyer's library.
+  static bool _isDigitalProductLocation(String location) =>
+      location == AppRoutes.products ||
+          location.startsWith(AppRoutes.storeProducts) ||
+          location == AppRoutes.storeSales ||
+          location == AppRoutes.library;
+
   String? _redirect(BuildContext context, GoRouterState state) {
     final auth = _authBloc.state;
     final location = state.matchedLocation;
@@ -350,6 +359,11 @@ class AppRouter {
         if (location.startsWith('/open/')) return null;
         // Physical-products shop switched off by the admin: shop screens go back home.
         if (!FeatureFlags.storeOn && FeatureFlags.isShopLocation(location)) {
+          return user.role.homeRoute;
+        }
+        // iPhone: digital products are hidden (App Review 2.1(a)), so any link,
+        // banner or notification to them goes back home instead.
+        if (!PurchasePolicy.showDigitalProducts && _isDigitalProductLocation(location)) {
           return user.role.homeRoute;
         }
         // Store tools (go live, calls, products, FanBox, affiliate, sales,

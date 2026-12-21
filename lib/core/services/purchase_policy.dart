@@ -13,6 +13,12 @@ import 'package:flutter/foundation.dart';
 /// also hidden on iPhone: App Review rejected the app under guideline 1.1.4
 /// (looked like paid companionship). See [showPaidCalls] / [showTips].
 ///
+/// Digital products (courses, ebooks, templates) are hidden on iPhone too:
+/// the marketplace, the home rail and buttons, the store page section, the
+/// creator's tool and the buyer's library. App Review 2.1(a) flagged the
+/// empty "Digital products" screens as placeholder content. See
+/// [showDigitalProducts].
+///
 /// Important: on iPhone never show a price-to-pay, a "buy on the website"
 /// message or a link to the website for these — Apple rejects that too.
 abstract final class PurchasePolicy {
@@ -26,4 +32,8 @@ abstract final class PurchasePolicy {
   /// FanBox tips (sending and the creator's "tips received" screen).
   /// false on iPhone / iPad.
   static bool get showTips => kIsWeb || defaultTargetPlatform != TargetPlatform.iOS;
+
+  /// Digital products everywhere (marketplace, home rail and buttons, store
+  /// page section, creator tool, digital sales, library). false on iPhone / iPad.
+  static bool get showDigitalProducts => kIsWeb || defaultTargetPlatform != TargetPlatform.iOS;
 }

@@ -140,15 +140,17 @@ class _CreatorHomeView extends StatelessWidget {
                           HomeAction(icon: AppIcons.bookmark, label: 'Saved', color: const Color(0xFFE11D48), onTap: () => context.push(AppRoutes.savedPosts)),
                           HomeAction(icon: AppIcons.pencil, label: 'Edit profile', color: AppColors.info, onTap: () => context.push(AppRoutes.editProfile)),
                         ];
+                        // iPhone: no digital products (App Review 2.1(a)).
+                        final digital = PurchasePolicy.showDigitalProducts;
                         // The first tile is the big one; 5 more show, the rest are under "More".
                         return storeOn
                             ? HomeQuickActions(
                           actions: [myStore, live, sessions, communities, fanittStore, plans],
-                          more: [products, brands, campaigns, messages, refer, ...rest],
+                          more: [if (digital) products, brands, campaigns, messages, refer, ...rest],
                         )
                             : HomeQuickActions(
-                          actions: [myStore, live, sessions, communities, products, plans],
-                          more: [brands, campaigns, messages, refer, ...rest],
+                          actions: [myStore, live, sessions, communities, digital ? products : brands, plans],
+                          more: [if (digital) brands, campaigns, messages, refer, ...rest],
                         );
                       },
                     ),

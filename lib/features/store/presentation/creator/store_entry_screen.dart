@@ -115,10 +115,13 @@ class _StoreHome extends StatelessWidget {
     final summary = context.watch<LoadCubit<StoreSummary>>().state.data;
     final shop = context.watch<LoadCubit<SellerShopSummary>>().state.data;
     // Tools the admin switched off are hidden (all show until settings load).
-    // On iPhone, paid calls and FanBox tips are hidden too (App Review 1.1.4).
+    // On iPhone, paid calls and FanBox tips are hidden too (App Review 1.1.4),
+    // and digital products (App Review 2.1(a)).
     bool enabled(String key) {
       if (key == 'chat_calls' && !PurchasePolicy.showPaidCalls) return false;
       if (key == 'fanbox' && !PurchasePolicy.showTips) return false;
+      // Digital products tool and Digital sales — hidden on iPhone (App Review 2.1(a)).
+      if (key == 'digital_products' && !PurchasePolicy.showDigitalProducts) return false;
       return config == null || config.toolCards.any((c) => c.key == key);
     }
     final tools = [for (final t in _tools) if (enabled(t.key)) t];

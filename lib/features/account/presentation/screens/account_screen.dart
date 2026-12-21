@@ -79,7 +79,8 @@ class AccountScreen extends StatelessWidget {
         onRefresh: () async => context.read<AuthBloc>().add(const AuthRefreshRequested()),
         // The admin's Fanitt Store switch only turns the PHYSICAL shop on/off:
         // when it's off, "Fanitt Store" (merch) and "My orders" hide. Everything
-        // else — My Fanitt Store, stores, communities, FanBox, library — stays.
+        // else — My Fanitt Store, stores, communities, FanBox, library — stays
+        // (on iPhone, FanBox and the library are hidden — PurchasePolicy).
         child: ValueListenableBuilder<bool>(
           valueListenable: FeatureFlags.store,
           builder: (context, storeOn, _) {
@@ -96,7 +97,8 @@ class AccountScreen extends StatelessWidget {
                 // Physical shop (merch) — on Home for everyone while it's on.
                 if (storeOn && !hasQuick) _Tile(icon: AppIcons.storeFilled, title: 'Fanitt Store', subtitle: 'Merch & products from creators', onTap: () => context.push(AppRoutes.shop)),
                 if (storeOn && !isFan) _Tile(icon: AppIcons.package, title: 'My orders', subtitle: 'Track your Fanitt Store orders', onTap: () => context.push(AppRoutes.shopOrders)),
-                if (!isFan) _Tile(icon: AppIcons.library, title: 'My library', subtitle: 'Digital products you bought', onTap: () => context.push(AppRoutes.library)),
+                // iPhone: no digital products or library (App Review 2.1(a)).
+                if (!isFan && PurchasePolicy.showDigitalProducts) _Tile(icon: AppIcons.library, title: 'My library', subtitle: 'Digital products you bought', onTap: () => context.push(AppRoutes.library)),
               ],
             ];
             final discover = <Widget>[

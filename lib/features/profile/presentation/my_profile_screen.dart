@@ -8,6 +8,7 @@ import '../../../core/di/injection.dart';
 import '../../../core/enums/user_role.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/router/app_routes.dart';
+import '../../../core/services/purchase_policy.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_palette.dart';
@@ -421,7 +422,8 @@ class _FanProfileState extends State<_FanProfile> {
                 extra: _SocialRow(
                   items: [
                     (label: 'Following', value: widget.stats?.following ?? _following?.length, onTap: () => context.push(AppRoutes.following)),
-                    (label: 'Purchases', value: _library?.length, onTap: () => context.push(AppRoutes.library)),
+                    // iPhone: no digital products or library (App Review 2.1(a)).
+                    if (PurchasePolicy.showDigitalProducts) (label: 'Purchases', value: _library?.length, onTap: () => context.push(AppRoutes.library)),
                     (label: 'Communities', value: _communities?.length, onTap: () => context.push(AppRoutes.communities)),
                   ],
                 ),
@@ -510,8 +512,8 @@ class _FanProfileState extends State<_FanProfile> {
               ),
             ),
 
-            // What you bought
-            _FanSection(
+            // What you bought — hidden on iPhone (App Review 2.1(a)).
+            if (PurchasePolicy.showDigitalProducts) _FanSection(
               title: 'Your library',
               onSeeAll: (_library ?? const []).isEmpty ? null : () => context.push(AppRoutes.library),
               child: _library == null

@@ -1,3 +1,4 @@
+// File: lib/features/store/presentation/shop/store_discover_screen.dart
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -10,6 +11,7 @@ import '../../../../core/bloc/paged_cubit.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/enums/user_role.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/services/purchase_policy.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_palette.dart';
@@ -75,7 +77,9 @@ class _DiscoverViewState extends State<_DiscoverView> {
         title: const Text('Fanitt Store'),
         actions: [
           IconButton(tooltip: 'Virtual Meets', onPressed: () => context.push(AppRoutes.meets), icon: const Icon(AppIcons.videoCamera)),
-          IconButton(tooltip: 'My library', onPressed: () => context.push(AppRoutes.library), icon: const Icon(AppIcons.library)),
+          // iPhone: no digital products or library (App Review 2.1(a)).
+          if (PurchasePolicy.showDigitalProducts)
+            IconButton(tooltip: 'My library', onPressed: () => context.push(AppRoutes.library), icon: const Icon(AppIcons.library)),
           const SizedBox(width: AppSpacing.xs),
         ],
       ),
@@ -91,7 +95,7 @@ class _DiscoverViewState extends State<_DiscoverView> {
             ),
           ),
           const _OpenStoreButton(),
-          const _BrowseProductsCard(),
+          if (PurchasePolicy.showDigitalProducts) const _BrowseProductsCard(),
           const _LiveNowRail(),
           Expanded(
             child: PagedListView<StoreInfo>(

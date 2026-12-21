@@ -77,6 +77,8 @@ class FanHomeScreen extends StatelessWidget {
                   final following = HomeAction(icon: AppIcons.userPlus, label: 'Following', color: const Color(0xFF14B8A6), onTap: () => context.push(AppRoutes.following));
                   final saved = HomeAction(icon: AppIcons.bookmark, label: 'Saved', color: const Color(0xFFE11D48), onTap: () => context.push(AppRoutes.savedPosts));
                   final refer = HomeAction(icon: AppIcons.gift, label: 'Refer & earn', color: AppColors.error, onTap: () => context.push(AppRoutes.referrals));
+                  // iPhone: no digital products or library (App Review 2.1(a)).
+                  final digital = PurchasePolicy.showDigitalProducts;
 
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -89,13 +91,13 @@ class FanHomeScreen extends StatelessWidget {
                         key: TourTargets.quickActions,
                         child: storeOn
                             ? HomeQuickActions(
-                          actions: [shop, live, sessions, communities, products, stores],
-                          more: [library, orders, creators, feed, messages, following, saved, refer],
+                          actions: [shop, live, sessions, communities, digital ? products : creators, stores],
+                          more: [if (digital) library, orders, if (digital) creators, feed, messages, following, saved, refer],
                         )
                             : HomeQuickActions(
                           // No shop and no physical orders while the shop is off.
-                          actions: [HomeAction(icon: AppIcons.broadcast, label: 'Live', isNew: true, onTap: () => context.push(LiveDiscoverScreen.route)), sessions, communities, products, stores, creators],
-                          more: [library, feed, messages, following, saved, refer],
+                          actions: [HomeAction(icon: AppIcons.broadcast, label: 'Live', isNew: true, onTap: () => context.push(LiveDiscoverScreen.route)), sessions, communities, digital ? products : feed, stores, creators],
+                          more: [if (digital) library, if (digital) feed, messages, following, saved, refer],
                         ),
                       ),
 
@@ -119,7 +121,7 @@ class FanHomeScreen extends StatelessWidget {
                       HomeSections(
                         showCampaigns: false,
                         showBrands: false,
-                        hide: const {'live'},
+                        hide: {'live', if (!digital) 'products'},
                       ),
                     ],
                   );

@@ -2230,6 +2230,8 @@ class _HomeSectionsState extends State<HomeSections> {
     // Brands now show as a moving logo strip at the bottom (see build).
       'brands' => const SizedBox.shrink(),
       'communities' => CommunitiesList(title: t('Trending communities'), subtitle: sub('Join the conversation'), pinned: c.pinned, onlyPinned: c.onlyPinned),
+    // iPhone: no digital products (App Review 2.1(a)).
+      'products' when !PurchasePolicy.showDigitalProducts => const SizedBox.shrink(),
       'products' => ProductsRail(title: t('Digital products'), subtitle: sub('Courses, ebooks, templates — instant download'), pinned: c.pinned, onlyPinned: c.onlyPinned),
     // Creator stores are reached from their products ("Visit store").
       'stores' => const SizedBox.shrink(),

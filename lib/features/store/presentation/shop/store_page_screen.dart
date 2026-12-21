@@ -77,6 +77,7 @@ class _StoreBody extends StatelessWidget {
     final palette = context.palette;
     final topInset = MediaQuery.paddingOf(context).top;
     final cubit = context.read<LoadCubit<StorePage>>();
+    final showProducts = PurchasePolicy.showDigitalProducts && page.products.isNotEmpty;
 
     return RefreshIndicator.adaptive(
       color: AppColors.primary,
@@ -189,18 +190,17 @@ class _StoreBody extends StatelessWidget {
                   const SizedBox(height: AppSpacing.sm),
                   _AffiliateSection(storefront: page.affiliate),
                 ],
-                const SizedBox(height: AppSpacing.lg),
-                Text('Digital products', style: context.text.titleLarge),
+                // Digital products — only when there are some (no empty
+                // "Nothing here yet" block), and never on iPhone (App Review 2.1(a)).
+                if (showProducts) ...[
+                  const SizedBox(height: AppSpacing.lg),
+                  Text('Digital products', style: context.text.titleLarge),
+                ],
               ].animate(interval: 50.ms).fadeIn(duration: 300.ms).slideY(begin: 0.05),
             ),
           ),
-          if (page.products.isEmpty)
-            const SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.only(bottom: AppSpacing.huge),
-                child: MessageView(icon: AppIcons.package, title: 'Nothing here yet', message: 'New products will show up here.'),
-              ),
-            )
+          if (!showProducts)
+            const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.huge))
           else
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(AppSpacing.gutter, 0, AppSpacing.gutter, AppSpacing.huge),
